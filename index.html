@@ -1,0 +1,459 @@
+)<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Special Offers</title>
+    <style>
+        /* --- Theme Variables & General Styles --- */
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #1a1a1a;
+            --header-bg: rgba(255, 255, 255, 0.7);
+            --card-bg: #ffffff;
+            --card-shadow: 0 6px 15px rgba(0, 0, 0, 0.07);
+            --border-color: #e9ecef;
+            --primary-color: #ff9900;
+            --primary-glow: 0 0 18px rgba(255, 153, 0, 0.5);
+            --primary-hover: #e68a00;
+            --secondary-text: #6c757d;
+            --search-bg: #e9ecef;
+            --search-placeholder: #6c757d;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --header-bg: rgba(29, 29, 29, 0.7);
+            --card-bg: #1e1e1e;
+            --card-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+            --border-color: #333333;
+            --secondary-text: #adb5bd;
+            --search-bg: #3a3a3a;
+            --search-placeholder: #adb5bd;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Header, Search & Theme Toggle --- */
+        .header {
+            background-color: var(--header-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s, border-color 0.3s;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--text-color);
+            white-space: nowrap;
+        }
+
+        .search-container {
+            flex-grow: 1;
+            max-width: 500px;
+            position: relative;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border-radius: 50px;
+            border: 1px solid transparent;
+            background-color: var(--search-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.2);
+        }
+        
+        #search-input::placeholder {
+            color: var(--search-placeholder);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 1rem;
+            stroke: var(--secondary-text);
+        }
+
+        .theme-switcher {
+            cursor: pointer;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            padding: 0 0.5rem;
+        }
+        
+        /* --- Slider Section --- */
+        .slider-section {
+            padding: 20px 0 0 0;
+        }
+        .slider-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            overflow: hidden;
+            border-radius: 10px;
+            background-color: var(--card-bg);
+            aspect-ratio: 16 / 7;
+        }
+        .slider-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            height: 100%;
+        }
+        .slide {
+            min-width: 100%;
+            box-sizing: border-box;
+            position: relative;
+            height: 100%;
+        }
+        .slide img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+        .slider-placeholder {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 1.2rem;
+            color: var(--secondary-text);
+        }
+
+        /* --- Product Grid Section --- */
+        .products-section h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+        }
+        .product-grid {
+            display: flex;
+            flex-wrap: wrap;
+            margin: -12px; /* Counteract card margin */
+        }
+        .product-card {
+            box-sizing: border-box;
+            width: calc(33.333% - 24px); /* Fixed 3 columns with gap */
+            margin: 12px;
+            
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeInUp 0.5s ease-out forwards;
+            opacity: 0; /* Start hidden for animation */
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .product-image-container {
+            width: 100%;
+            height: 180px;
+            margin-bottom: 1rem;
+        }
+        .product-image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+        .product-btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            box-shadow: var(--primary-glow);
+        }
+        .product-btn:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 0 25px rgba(255, 153, 0, 0.7);
+        }
+        
+        .placeholder, #no-results-message {
+            width: 100%;
+            text-align: center;
+            padding: 50px 0;
+            color: var(--secondary-text);
+            font-size: 1.2rem;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Mobile responsive adjustments */
+        @media (max-width: 768px) {
+            .header {
+                flex-wrap: wrap;
+                padding: 1rem;
+            }
+            .header h1 {
+                width: 100%;
+                text-align: center;
+                margin-bottom: 1rem;
+            }
+            .search-container {
+                order: 3;
+                width: calc(100% - 60px);
+                max-width: none;
+            }
+            .theme-switcher {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>Amazon Offers</h1>
+        <div class="search-container">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input type="search" id="search-input" placeholder="Search for products...">
+        </div>
+        <button id="theme-switcher" class="theme-switcher" title="Toggle theme"></button>
+    </header>
+
+    <main>
+        <!-- Slider Section -->
+        <section class="slider-section">
+            <div class="slider-container" id="slider-container">
+                <div class="slider-wrapper" id="slider-wrapper">
+                    <div class="slider-placeholder">Loading slider...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section class="products-section container">
+            <h2>Today's Top Deals</h2>
+            <div class="product-grid" id="product-grid">
+                <div class="placeholder">Loading products...</div>
+            </div>
+            <p id="no-results-message" class="hidden">No products found matching your search.</p>
+        </section>
+    </main>
+    
+    <script type="module">
+        // Import Firebase functions
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-database.js";
+
+        // --- YOUR FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+  apiKey: "AIzaSyD6yLMPxcCCAkQ4km7TTOFx1gnoEZ2Hz-M",
+  authDomain: "fir-4de5a.firebaseapp.com",
+  databaseURL: "https://fir-4de5a-default-rtdb.firebaseio.com",
+  projectId: "fir-4de5a",
+  storageBucket: "fir-4de5a.firebasestorage.app",
+  messagingSenderId: "194919233053",
+  appId: "1:194919233053:web:a23c1ad72e302a1695b8f4"
+};
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // DOM Elements
+        const themeSwitcher = document.getElementById('theme-switcher');
+        const sliderWrapper = document.getElementById('slider-wrapper');
+        const productGrid = document.getElementById('product-grid');
+        const searchInput = document.getElementById('search-input');
+        const noResultsMessage = document.getElementById('no-results-message');
+
+        // --- Theme Switcher Logic ---
+        const sunIcon = '☀️';
+        const moonIcon = '🌙';
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeSwitcher.textContent = sunIcon;
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeSwitcher.textContent = moonIcon;
+            }
+        }
+
+        themeSwitcher.addEventListener('click', () => {
+            const newTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+            localStorage.setItem('theme', newTheme);
+            applyTheme(newTheme);
+        });
+
+        // --- Search Logic ---
+        function handleSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            const productCards = document.querySelectorAll('.product-card');
+            let visibleCount = 0;
+
+            productCards.forEach(card => {
+                const productName = card.querySelector('.product-name').textContent.toLowerCase();
+                if (productName.includes(query)) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (visibleCount === 0 && productCards.length > 0) {
+                noResultsMessage.classList.remove('hidden');
+            } else {
+                noResultsMessage.classList.add('hidden');
+            }
+        }
+        
+        searchInput.addEventListener('input', handleSearch);
+
+        // --- Slider Logic ---
+        let currentSlide = 0;
+        let slideInterval;
+
+        function fetchSliderData() {
+            const sliderRef = ref(db, 'slider');
+            onValue(sliderRef, (snapshot) => {
+                const data = snapshot.val();
+                const slides = data ? Object.values(data) : [];
+                
+                if (slides.length === 0) {
+                    sliderWrapper.innerHTML = `<div class="slider-placeholder">No slider images available.</div>`;
+                    return;
+                }
+                
+                sliderWrapper.innerHTML = ''; // Clear
+                slides.forEach(slideData => {
+                    const slideElement = document.createElement('a');
+                    slideElement.href = slideData.url;
+                    slideElement.target = '_blank';
+                    slideElement.rel = 'noopener noreferrer';
+                    slideElement.classList.add('slide');
+                    slideElement.innerHTML = `<img src="${slideData.image}" alt="Special Offer">`;
+                    sliderWrapper.appendChild(slideElement);
+                });
+
+                // Auto-slide logic
+                if (slideInterval) clearInterval(slideInterval);
+                if (slides.length > 1) {
+                    slideInterval = setInterval(() => {
+                        currentSlide = (currentSlide + 1) % slides.length;
+                        sliderWrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                    }, 3000);
+                }
+
+            }, (error) => {
+                console.error("Firebase slider fetch error:", error);
+                sliderWrapper.innerHTML = `<div class="slider-placeholder">Error loading slider.</div>`;
+            });
+        }
+
+        // --- Product Display Logic ---
+        function fetchProductData() {
+            const productsRef = ref(db, 'products');
+            onValue(productsRef, (snapshot) => {
+                productGrid.innerHTML = ''; // Clear placeholder
+                const data = snapshot.val();
+                if (data) {
+                    Object.values(data).forEach((product, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'product-card';
+                        // Add a delay to the animation for a staggered effect
+                        card.style.animationDelay = `${index * 50}ms`;
+                        
+                        card.innerHTML = `
+                            <div class="product-image-container">
+                                <img src="${product.image}" alt="${product.name}" class="product-img">
+                            </div>
+                            <h3 class="product-name">${product.name}</h3>
+                            <a href="${product.buttonUrl}" target="_blank" rel="noopener noreferrer" class="product-btn">${product.buttonText}</a>
+                        `;
+                        productGrid.appendChild(card);
+                    });
+                    handleSearch(); // Apply initial search filter if any
+                } else {
+                    productGrid.innerHTML = `<div class="placeholder">No products available at the moment.</div>`;
+                }
+            }, (error) => {
+                console.error("Firebase product fetch error:", error);
+                productGrid.innerHTML = `<div class="placeholder">Error loading products.</div>`;
+            });
+        }
+
+        // --- Initialize Page ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(savedTheme);
+            fetchSliderData();
+            fetchProductData();
+        });
+
+    </script>
+</body>
+</html>
